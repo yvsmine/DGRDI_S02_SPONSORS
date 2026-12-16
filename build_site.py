@@ -28,10 +28,9 @@ def encrypt(text, password):
 CSS = """
 body{font-family:system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:24px}
 h1{margin:0 0 24px}
-small{color:#888;font-weight:normal;font-size:14px}
 a{color:#aaa;text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.grid a{font-size:12px;cursor:zoom-in}
+.grid a{cursor:zoom-in}
 .grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block}
 #lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:100;
     align-items:center;justify-content:center;flex-direction:column;touch-action:pan-y}
@@ -48,6 +47,7 @@ a{color:#aaa;text-decoration:none}
 #gate form{position:relative;display:inline-block}
 #gate input{width:240px;box-sizing:border-box;padding:12px 44px;font-size:16px;text-align:center;
     border-radius:6px;border:1px solid #333;background:#1a1a1a;color:#eee;outline:none}
+#gate input::placeholder{color:#666}
 #gate input:focus{border-color:#666}
 #gate input.bad{border-color:#f85149}
 #gate button{position:absolute;right:2px;top:0;bottom:0;width:42px;background:none;border:none;
@@ -68,7 +68,7 @@ SHELL = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
 <title>•</title><style>%%CSS%%</style></head><body>
-<div id="gate"><form id="f"><input type="password" id="pw" autocomplete="current-password" aria-label="Mot de passe" enterkeyhint="go"><button type="submit" aria-label="Valider">&rarr;</button></form></div>
+<div id="gate"><form id="f"><input type="password" id="pw" placeholder="password" autocomplete="current-password" aria-label="Password" enterkeyhint="go"><button type="submit" aria-label="Valider">&rarr;</button></form></div>
 <div id="app" style="display:none"></div>
 <script>
 var D = %%DATA%%;
@@ -98,7 +98,7 @@ function initLb(){
   function show(i){
     cur = (i + links.length) % links.length;
     img.src = links[cur].getAttribute('href');
-    cap.textContent = links[cur].getAttribute('data-name') + '  —  ' + (cur + 1) + ' / ' + links.length;
+    cap.textContent = (cur + 1) + ' / ' + links.length;
     var n = new Image(); n.src = links[(cur + 1) % links.length].getAttribute('href');
     var p = new Image(); p.src = links[(cur - 1 + links.length) % links.length].getAttribute('href');
   }
@@ -209,13 +209,12 @@ for name in sorted(passwords):
             os.path.join(ROOT, folder), f"_site/{ROOT}/{folder}", dirs_exist_ok=True
         )
         thumbs = "".join(
-            f'<a href="{ROOT}/{quote(folder)}/{quote(f)}" data-name="{html.escape(f, quote=True)}">'
-            f'<img loading="lazy" src="{ROOT}/{quote(folder)}/{quote(f)}">'
-            f'<span>{html.escape(f)}</span></a>'
+            f'<a href="{ROOT}/{quote(folder)}/{quote(f)}">'
+            f'<img loading="lazy" src="{ROOT}/{quote(folder)}/{quote(f)}" alt=""></a>'
             for f in files
         )
         body = (
-            f'<h1>{label} <small>({len(files)} stills)</small></h1>'
+            f'<h1>{label}</h1>'
             f'<div class="grid">{thumbs}</div>' + LIGHTBOX_HTML
         )
     else:
