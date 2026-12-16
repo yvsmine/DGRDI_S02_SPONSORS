@@ -5,6 +5,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 ROOT = "sponsors"
+TITLE = "degourdi s02"
 ITER = 200000
 exts = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff")
 
@@ -43,7 +44,8 @@ a{color:#aaa;text-decoration:none}
 #lb .prev{left:4px;top:50%;transform:translateY(-50%)}
 #lb .next{right:4px;top:50%;transform:translateY(-50%)}
 #lb .close{right:8px;top:4px;font-size:36px}
-#gate{position:fixed;inset:0;display:none;align-items:center;justify-content:center}
+#gate{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:0 16px}
+#gate h1{margin:0 0 22px;font-size:28px;font-weight:600;color:#eee;text-align:center}
 #gate form{position:relative;display:inline-block}
 #gate input{width:240px;box-sizing:border-box;padding:12px 44px;font-size:16px;text-align:center;
     border-radius:6px;border:1px solid #333;background:#1a1a1a;color:#eee;outline:none}
@@ -68,7 +70,7 @@ SHELL = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="data:,">
 <title>•</title><style>%%CSS%%</style></head><body>
-<div id="gate"><form id="f"><input type="password" id="pw" placeholder="password" autocomplete="current-password" aria-label="Password" enterkeyhint="go"><button type="submit" aria-label="Valider">&rarr;</button></form></div>
+<div id="gate"><h1>%%TITLE%%</h1><form id="f"><input type="password" id="pw" placeholder="password" autocomplete="current-password" aria-label="Password" enterkeyhint="go"><button type="submit" aria-label="Valider">&rarr;</button></form></div>
 <div id="app" style="display:none"></div>
 <script>
 var D = %%DATA%%;
@@ -221,6 +223,10 @@ for name in sorted(passwords):
         body = f"<h1>{label}</h1><p>Aucun still pour le moment.</p>"
     blobs.append(encrypt(json.dumps({"t": name, "b": body}), passwords[name]))
 
-out = SHELL.replace("%%CSS%%", CSS).replace("%%DATA%%", json.dumps(blobs))
+out = (
+    SHELL.replace("%%CSS%%", CSS)
+    .replace("%%TITLE%%", html.escape(TITLE))
+    .replace("%%DATA%%", json.dumps(blobs))
+)
 with open("_site/index.html", "w", encoding="utf-8") as fh:
     fh.write(out)
