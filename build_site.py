@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 ROOT = "sponsors"
-TITLE = "degourdi s02"
+TITLE = "DEGOURDI S02"
 ITER = 200000
 exts = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff")
 
