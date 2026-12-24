@@ -29,7 +29,7 @@ jobs:
       - name: Ranger les stills par sponsor
         run: |
           python3 - <<'EOF'
-          import os, re, shutil, glob, unicodedata
+          import os, re, shutil, unicodedata
           exts = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff")
 
           def norm(s):
@@ -38,19 +38,28 @@ jobs:
                   if unicodedata.category(c) != "Mn"
               ).upper()
 
-          sources = glob.glob("inbox/*")
-          sources += [f for f in os.listdir(".") if os.path.isfile(f)]
+          sources = []
+          for root, dirs, files in os.walk("inbox"):
+              for f in files:
+                  src = os.path.join(root, f)
+                  rel = os.path.relpath(src, "inbox").split(os.sep)
+                  sponsor = norm(rel[0].strip()) if len(rel) > 1 else None
+                  sources.append((src, sponsor))
+          for f in os.listdir("."):
+              if os.path.isfile(f):
+                  sources.append((f, None))
 
-          for src in sources:
+          for src, sponsor in sources:
               name = os.path.basename(src)
               if not name.lower().endswith(exts):
                   continue
-              m = re.match(r"^(?:sponsor[ _-]+)?([^_\- .]+)", name, re.I)
-              if not m:
-                  continue
-              sponsor = norm(m.group(1))
-              if sponsor.isdigit():
-                  continue
+              if sponsor is None:
+                  m = re.match(r"^(?:sponsor[ _-]+)?([^_\- .]+)", name, re.I)
+                  if not m:
+                      continue
+                  sponsor = norm(m.group(1))
+                  if sponsor.isdigit():
+                      continue
               dest = f"sponsors/{sponsor}"
               os.makedirs(dest, exist_ok=True)
               shutil.copy2(src, os.path.join(dest, name))
